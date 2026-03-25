@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Romand's Simulador PRO</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --brand-main: #6b4020; 
+            --brand-dark: #3a2210;
+            --brand-light: #c8a385;
+            --primary: var(--brand-main);
+            --primary-hover: #4e2e17;
+            --secondary: #6e5849;
+            --background: #fdfaf7;
+            --surface: #ffffff;
+            --text-dark: #1f140d;
+            --text-light: #8c7a6b;
+            --border-color: #ebdcd0;
+            --danger: #dc2626;
+            --success: #059669;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(107, 64, 32, 0.15);
+            --shadow-sm: 0 1px 2px 0 rgba(107, 64, 32, 0.05);
+            --shadow: 0 4px 6px -1px rgba(107, 64, 32, 0.1), 0 2px 4px -1px rgba(107, 64, 32, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(107, 64, 32, 0.1), 0 4px 6px -2px rgba(107, 64, 32, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--background);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(107, 64, 32, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(107, 64, 32, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(253,250,247,0.95) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: fixed;
+            height: 100vh;
+            box-shadow: var(--shadow);
+            z-index: 10;
+        }
+
+        .sidebar-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            letter-spacing: -0.02em;
+        }
+
+        .sidebar-brand .logo-box {
+            background: linear-gradient(135deg, var(--brand-main), var(--brand-dark));
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            box-shadow: 0 4px 10px rgba(107, 64, 32, 0.3);
+            font-style: italic;
+        }
+
+        .nav-item {
+            padding: 1rem 1.25rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            border: 1px solid transparent;            
+        }
+
+        .nav-item:hover {
+            background: rgba(107, 64, 32, 0.05);
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(107, 64, 32, 0.3);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item svg { width: 22px; height: 22px; }
+
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 2.5rem 3rem;
+            max-width: 1400px;
+            width: calc(100% - 280px);
+        }
+
+        .header { margin-bottom: 2.5rem; }
+        .header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 0.5rem; color: var(--brand-dark);}
+        .header p { color: var(--text-light); font-size: 1.1rem; }
+
+        .card {
+            background: var(--surface);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover { box-shadow: var(--shadow-lg); }
+
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 700; color: var(--secondary); font-size: 0.9rem; }
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            background-color: var(--background);
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(107, 64, 32, 0.2);
+            background-color: #fff;
+        }
+        .form-control:disabled {
+            background-color: #f1ebd8;
+            color: #7b6250;
+        }
+
+        .input-group { display: flex; align-items: center; }
+        .input-group .form-control { border-radius: 0 0.5rem 0.5rem 0; font-weight: 600;}
+        .input-group .prefix {
+            background: var(--background);
+            border: 1px solid var(--border-color);
+            border-right: none;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem 0 0 0.5rem;
+            color: var(--text-light);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .btn:hover { background-color: var(--primary-hover); }
+        .btn:active { transform: scale(0.98); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: rgba(107, 64, 32, 0.05); }
+        .btn-danger { background-color: var(--danger); }
+        .btn-danger:hover { background-color: #b91c1c; }
+        .btn-success { background-color: var(--success); }
+        .btn-success:hover { background-color: #047857; }
+
+        .search-bar {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.75rem;
+            font-size: 1.05rem;
+            margin-bottom: 1.5rem;
+            background-color: var(--surface);
+            transition: all 0.2s;
+        }
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(107, 64, 32, 0.2);
+        }
+
+        .table-container { overflow-x: auto; border-radius: 0.5rem; border: 1px solid var(--border-color); background: white;}
+        table { width: 100%; border-collapse: collapse; }
+        th { background-color: var(--background); padding: 1rem; text-align: left; font-weight: 700; color: var(--secondary); border-bottom: 2px solid var(--border-color); white-space: nowrap;}
+        td { padding: 1rem; border-bottom: 1px solid var(--border-color); color: var(--text-dark); vertical-align: middle; white-space: nowrap;}
+        tr:hover { background-color: rgba(107, 64, 32, 0.03); }
+
+        .badge {
+            background: #ebdcd0;
+            color: #5b371b;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        .simulador-grid { display: grid; grid-template-columns: 1fr 450px; gap: 2rem; align-items: start; }
+        .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+        .tab-content { display: none; animation: fadeIn 0.4s ease-out; }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .insumo-row {
+            display: grid;
+            grid-template-columns: 1fr 200px 100px;
+            gap: 1rem;
+            align-items: center;
+            padding: 0.85rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .insumo-row:last-child { border-bottom: none; }
+        .insumo-name { font-weight: 600; font-size: 1rem; color: var(--brand-dark);}
+        
+        .lote-tbody { border-bottom: 3px solid var(--border-color); }
+        .lote-tbody:hover tr { background-color: rgba(107, 64, 32, 0.02); }
+        .td-canal { font-weight: 700; color: var(--brand-dark); }
+        .lote-input-small { width: 90px; padding: 0.4rem; text-align: center; font-weight: 700; }
+
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo-box">R</div>
+            Romand's
+        </div>
+
+        <div class="nav-item active" onclick="switchTab('sandbox', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+            Estruturar Novo
+        </div>
+        <div class="nav-item" onclick="switchTab('produtos', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            Custo de Fabricação
+        </div>
+        <div class="nav-item" id="nav-lote" onclick="switchTab('lote', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="9" y1="21" x2="9" y2="9"></line>
+            </svg>
+            Preços Simulados
+        </div>
+    </nav>
+
+    <main class="main-content">
+
+        <!-- SANDBOX -->
+        <section id="sandbox" class="tab-content active">
+            <div class="header">
+                <h1>Sandbox (Formação de Custo)</h1>
+                <p>Estruture os insumos do produto. Ele será enviado automaticamente para a aba Preços Simulados após salvo.</p>
+            </div>
+
+            <div class="simulador-grid">
+                <!-- Construir Estrutura -->
+                <div class="card">
+                    <h2 style="font-size: 1.25rem; margin-bottom: 1.5rem; color: var(--brand-dark);">Itens da Estrutura</h2>
+                    
+                    <div style="display:flex; gap: 0.5rem; margin-bottom: 2rem;">
+                        <input type="text" id="sbx-new-name" class="form-control" placeholder="Nome do Insumo (Ex: Tampa Cobre)">
+                        <button class="btn" style="white-space: nowrap;" onclick="addInsumoSbox()">+ Adicionar</button>
+                    </div>
+
+                    <div id="sbx-items-container" style="min-height: 150px;">
+                        <!-- JS povoa -->
+                    </div>
+
+                    <div style="margin-top: 2rem; border-top: 2px solid var(--border-color); padding-top: 1.5rem;">
+                        <h3 style="font-size: 1.25rem; display: flex; justify-content: space-between; align-items: center;">
+                            Custo Total Final: 
+                            <span id="sbx-total-display" style="color: var(--primary); font-size: 1.75rem; font-weight: 800;">R$ 0,00</span>
+                        </h3>
+                    </div>
+                </div>
+
+                <!-- Salvar Produto -->
+                <div class="card" style="background-color: var(--background);">
+                    <h2 style="font-size: 1.25rem; margin-bottom: 1.5rem; color: var(--brand-dark);">Salvar Novo Produto</h2>
+                    
+                    <div class="form-group">
+                        <label>Código do Produto (Opcional)</label>
+                        <input type="text" id="sbx-code" class="form-control" placeholder="Vazio = Gerado Automaticamente">
+                        <span style="font-size:0.75rem; color:var(--text-light); margin-top:0.25rem; display:block;">Se não preenchido, será criado em ordem (Ex: 001, 002)</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Descrição Complementar</label>
+                        <input type="text" id="sbx-desc" class="form-control" placeholder="Descreva o produto com clareza">
+                    </div>
+
+                    <button class="btn btn-success" style="width: 100%; padding: 1rem; font-size: 1.1rem; margin-top: 1rem;" onclick="saveProductSandbox()">💾 Salvar e Enviar para Simulação</button>
+                    
+                    <p style="font-size: 0.85rem; color: var(--text-light); text-align: center; margin-top: 1.5rem; padding: 1rem; border: 1px dashed var(--border-color); border-radius: 0.5rem;">
+                        💡 O custo total do produto será enviado para simulação com markups padrão já sugeridos para cada canal. A estrutura atual ficará salva e zerada para a próxima criação.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FABRICACAO -->
+        <section id="produtos" class="tab-content">
+            <div class="header">
+                <h1>Custo de Fabricação</h1>
+                <p>Inventário mestre de produtos e seus custos base (R$).</p>
+            </div>
+
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; margin-bottom: 1.5rem; align-items:center;">
+                    <input type="text" id="cfg-search" class="search-bar" style="margin-bottom: 0;" placeholder="🔎 Buscar por nome ou código..." oninput="renderFabricacao()">
+                </div>
+
+                <div class="table-container" style="border:none;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Descrição do Produto</th>
+                                <th>Custo Fabricação (R$)</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-fabricacao">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOTE (Preços Simulados) -->
+        <section id="lote" class="tab-content">
+            <div class="header">
+                <h1>Preços Simulados</h1>
+                <p>Para cada produto e canal, altere o Markup ou Preço livremente. As simulações derivam unicamente do Custo Mestre.</p>
+            </div>
+            
+            <div class="card" style="padding: 1rem;">
+                <!-- Filtro Dinâmico Novo -->
+                <div style="margin-bottom: 1.5rem; margin-top: 0.5rem; padding: 0 0.5rem;">
+                    <input type="text" id="lote-search" class="search-bar" style="margin-bottom:0;" placeholder="🔎 Busque um produto por nome, detalhe ou código para simular..." oninput="renderLote()">
+                </div>
+                
+                <div class="table-container" style="border:none;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Produto (Cod / Desc)</th>
+                                <th>Canal</th>
+                                <th>Custo (R$)</th>
+                                <th style="color:var(--brand-main)">Markup</th>
+                                <th>Margem (%)</th>
+                                <th style="color:var(--brand-main)">Preço (R$)</th>
+                                <th style="color:var(--brand-dark)">Resultado (R$)</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-lote-dynamic">
+                            <!-- JS popula com múltiplos tbodys -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Dados mestre persistidos no navegador
+        let produtosFabricacao = JSON.parse(localStorage.getItem('romands_produtos')) || [];
+        let sandboxItems = JSON.parse(localStorage.getItem('romands_sandbox_template')) || [];
+        
+        let loteList = JSON.parse(localStorage.getItem('romands_lote_v2')) || [];
+        
+        // Initial Boot
+        window.onload = () => {
+            migrarLoteLegado(); // Migra se tiver dados antigos ou corrige dados caso precise
+            renderSandbox();
+            renderFabricacao();
+            renderLote();
+        };
+
+        const formatM = (val) => new Intl.NumberFormat('pt-BR', {style: 'currency', currency:'BRL'}).format(val);
+
+        function switchTab(id, el) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            if(id === 'lote') {
+                renderLote();
+                setTimeout(() => document.getElementById('lote-search').focus(), 100);
+            }
+        }
+
+        // ==========================================
+        // ABA: SANDBOX
+        // ==========================================
+        function addInsumoSbox() {
+            let input = document.getElementById('sbx-new-name');
+            let name = input.value.trim();
+            if(!name) return;
+            sandboxItems.push({ id: Date.now(), name: name, val: 0 });
+            input.value = '';
+            
+            saveSandbox();
+            renderSandbox();
+        }
+
+        function removeInsumoSbox(id) {
+            sandboxItems = sandboxItems.filter(i => i.id !== id);
+            saveSandbox();
+            renderSandbox();
+        }
+
+        function updateInsumoSbox(id, val) {
+            let item = sandboxItems.find(i => i.id === id);
+            if(item) {
+                let parsed = parseFloat(val);
+                item.val = isNaN(parsed) ? 0 : parsed;
+                saveSandbox();
+                updateSandboxTotal();
+            }
+        }
+
+        function updateSandboxTotal() {
+            let total = sandboxItems.reduce((acc, curr) => acc + curr.val, 0);
+            document.getElementById('sbx-total-display').innerText = formatM(total);
+        }
+
+        function saveSandbox() {
+            localStorage.setItem('romands_sandbox_template', JSON.stringify(sandboxItems));
+        }
+
+        function renderSandbox() {
+            let container = document.getElementById('sbx-items-container');
+            container.innerHTML = '';
+            
+            if (sandboxItems.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-light); padding: 1rem; text-align: center; font-style: italic;">Nenhum insumo estruturado ainda. Crie os campos acima.</div>';
+            }
+
+            sandboxItems.forEach(item => {
+                let div = document.createElement('div');
+                div.className = 'insumo-row';
+                div.innerHTML = `
+                    <div class="insumo-name">${item.name}</div>
+                    <div class="input-group">
+                        <span class="prefix">R$</span>
+                        <input type="number" class="form-control" value="${item.val || ''}" step="0.01" oninput="updateInsumoSbox(${item.id}, this.value)">
+                    </div>
+                    <button class="btn btn-outline" style="padding: 0.6rem; color: var(--danger); border-color: var(--danger); font-size: 0.85rem;" onclick="removeInsumoSbox(${item.id})">Remover</button>
+                `;
+                container.appendChild(div);
+            });
+            updateSandboxTotal();
+        }
+
+        function saveProductSandbox() {
+            let total = sandboxItems.reduce((acc, curr) => acc + curr.val, 0);
+            if (total <= 0) {
+                alert("Aviso: Forme o custo do produto utilizando os insumos criados. Deve ser maior que R$ 0,00.");
+                return;
+            }
+            
+            let cod = document.getElementById('sbx-code').value.trim();
+            let desc = document.getElementById('sbx-desc').value.trim();
+
+            if(!cod) {
+                let seq = parseInt(localStorage.getItem('romands_seq')) || 1;
+                cod = String(seq).padStart(3, '0');
+                localStorage.setItem('romands_seq', seq + 1);
+            }
+            if(!desc) {
+                desc = "Produto Romand's Sem Descrição (" + cod + ")";
+            }
+
+            let newProduct = {
+                id: Date.now(),
+                cod: cod,
+                desc: desc,
+                custo: total
+            };
+
+            produtosFabricacao.push(newProduct);
+            localStorage.setItem('romands_produtos', JSON.stringify(produtosFabricacao));
+            
+            // Integracao Mestre: Força a ida do produto pro Lote com markups pre-preenchidos
+            let loteExists = loteList.find(i => i.id === newProduct.id);
+            if(!loteExists) {
+                loteList.unshift({
+                    id: newProduct.id,
+                    cod: newProduct.cod,
+                    desc: newProduct.desc,
+                    custo: newProduct.custo,
+                    canais: {
+                        fabrica: { markup: 1.35, preco: newProduct.custo * 1.35 },
+                        atacadao: { markup: 1.55, preco: newProduct.custo * 1.55 },
+                        atacado: { markup: 1.75, preco: newProduct.custo * 1.75 },
+                        etiqueta: { markup: 3.0, preco: newProduct.custo * 3.0 } // Pode ser qualquer valor, apenas como ref
+                    }
+                });
+                localStorage.setItem('romands_lote_v2', JSON.stringify(loteList));
+            }
+            
+            sandboxItems.forEach(i => i.val = 0);
+            saveSandbox();
+            
+            renderSandbox();
+            renderFabricacao();
+            renderLote();
+            
+            document.getElementById('sbx-code').value = '';
+            document.getElementById('sbx-desc').value = '';
+
+            alert("✅ Custo salvo na Fabricação e já enviado com sucesso para a aba Preços Simulados com os Markups iniciais inseridos!");
+        }
+
+        // ==========================================
+        // ABA: FABRICACAO
+        // ==========================================
+        function renderFabricacao() {
+            let tbody = document.getElementById('lista-fabricacao');
+            tbody.innerHTML = '';
+            let termEl = document.getElementById('cfg-search');
+            let term = termEl ? termEl.value.toLowerCase() : '';
+            
+            let filtered = produtosFabricacao.filter(p => p.desc.toLowerCase().includes(term) || p.cod.toLowerCase().includes(term));
+            
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--text-light); padding: 2rem;">Nenhum produto em estoque. Crie e estruture produtos pelo Sandbox.</td></tr>';
+                return;
+            }
+
+            filtered.forEach(p => {
+                let tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><span class="badge">${p.cod}</span></td>
+                    <td style="font-weight: 700; color: var(--brand-dark);">${p.desc}</td>
+                    <td style="color:var(--success); font-weight:800">${formatM(p.custo)}</td>
+                    <td style="display:flex; gap: 0.5rem;">
+                        <button class="btn" style="padding:0.4rem 1rem; font-size:0.85rem; background: var(--brand-dark);" onclick="mandarParaLote(${p.id})">👉 Enviar p/ Lote</button>
+                        <button class="btn btn-danger" style="padding:0.4rem 0.75rem; font-size:0.85rem;" onclick="removerFabricacao(${p.id})">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function removerFabricacao(id) {
+            if(confirm("Deseja deletar este produto base?")) {
+                produtosFabricacao = produtosFabricacao.filter(p => p.id !== id);
+                localStorage.setItem('romands_produtos', JSON.stringify(produtosFabricacao));
+                renderFabricacao();
+            }
+        }
+
+        function mandarParaLote(id) {
+            let p = produtosFabricacao.find(x => x.id === id);
+            if(p) {
+                let exists = loteList.find(i => i.id === p.id);
+                if(!exists) {
+                    loteList.unshift({
+                        id: p.id,
+                        cod: p.cod,
+                        desc: p.desc,
+                        custo: p.custo,
+                        canais: {
+                            fabrica: { markup: 1.35, preco: p.custo * 1.35 },
+                            atacadao: { markup: 1.55, preco: p.custo * 1.55 },
+                            atacado: { markup: 1.75, preco: p.custo * 1.75 },
+                            etiqueta: { markup: 3.0, preco: p.custo * 3.0 }
+                        }
+                    });
+                    localStorage.setItem('romands_lote_v2', JSON.stringify(loteList));
+                }
+                
+                // Força pesquisa limpar
+                let searchInput = document.getElementById('lote-search');
+                if(searchInput) searchInput.value = '';
+                
+                renderLote();
+                switchTab('lote', document.getElementById('nav-lote'));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // ==========================================
+        // ABA: PREÇOS SIMULADOS (LOTE DEDICADO)
+        // ==========================================
+        function migrarLoteLegado() {
+            let legacy = localStorage.getItem('romands_lote');
+            if (legacy && !localStorage.getItem('romands_lote_v2_migrado2')) {
+                let parsed = JSON.parse(legacy);
+                parsed.forEach(p => {
+                    let cst = p.custo || 1;
+                    let mDec = p.margem ? p.margem / 100 : 0.2;
+                    let pFabrica = mDec >= 1 ? cst * 10 : cst / (1 - mDec);
+                    let mkF = pFabrica / cst;
+                    
+                    if(!p.canais) {
+                        p.canais = {
+                            fabrica: { markup: mkF, preco: pFabrica },
+                            atacadao: { markup: 1.55, preco: cst * 1.55 },
+                            atacado: { markup: 1.75, preco: cst * 1.75 },
+                            etiqueta: { markup: 3.0, preco: cst * 3.0 }
+                        };
+                    }
+                });
+                localStorage.setItem('romands_lote_v2', JSON.stringify(parsed));
+                localStorage.setItem('romands_lote_v2_migrado2', '1');
+                loteList = parsed;
+            }
+        }
+
+        const nomesCanais = {
+            fabrica: "Fábrica",
+            atacadao: "Atacadão", // Segue Ordem Definida Regra 4 
+            atacado: "Atacado",
+            etiqueta: "Etiqueta"
+        };
+
+        function recalculateChannelByMarkup(id, canal, novoMarkup) {
+            let mk = parseFloat(novoMarkup) || 1;
+            if(mk < 0) mk = 0;
+            let item = loteList.find(i => i.id === id);
+            if(item) {
+                item.canais[canal].markup = mk;
+                item.canais[canal].preco = item.custo * mk; // Unica Base de Calculo (Regra 9)
+                localStorage.setItem('romands_lote_v2', JSON.stringify(loteList));
+                renderLote();
+            }
+        }
+
+        function recalculateChannelByPreco(id, canal, novoPreco) {
+            let p = parseFloat(novoPreco) || 0;
+            if(p < 0) p = 0;
+            let item = loteList.find(i => i.id === id);
+            if(item) {
+                item.canais[canal].preco = p;
+                item.canais[canal].markup = item.custo > 0 ? (p / item.custo) : 1; // Reverse logic
+                localStorage.setItem('romands_lote_v2', JSON.stringify(loteList));
+                renderLote();
+            }
+        }
+
+        function removerItemLote(id) {
+            loteList = loteList.filter(i => i.id !== id);
+            localStorage.setItem('romands_lote_v2', JSON.stringify(loteList));
+            renderLote();
+        }
+
+        function renderLote() {
+            let container = document.getElementById('lista-lote-dynamic');
+            if(!container) return;
+            container.innerHTML = '';
+            
+            // Lógica do Filtro Dinâmico
+            let termEl = document.getElementById('lote-search');
+            let term = termEl ? termEl.value.toLowerCase() : '';
+            
+            let filteredList = loteList.filter(item => {
+                let fsN = item.desc ? item.desc.toLowerCase() : '';
+                let fsC = item.cod ? item.cod.toLowerCase() : '';
+                return fsN.includes(term) || fsC.includes(term);
+            });
+            
+            if(filteredList.length === 0) {
+                if(term) {
+                    container.innerHTML = '<tbody><tr><td colspan="8" style="text-align:center; padding: 2rem; color: var(--text-light);">Nenhum resultado de simulação correspondente a "'+term+'".</td></tr></tbody>';
+                } else {
+                    container.innerHTML = '<tbody><tr><td colspan="8" style="text-align:center; padding: 2rem; color: var(--text-light);">Nenhum produto em simulação. Crie novos no Sandbox.</td></tr></tbody>';
+                }
+                return;
+            }
+
+            filteredList.forEach(item => {
+                let tbody = document.createElement('tbody');
+                tbody.className = 'lote-tbody';
+
+                let keys = ['fabrica', 'atacadao', 'atacado', 'etiqueta'];
+                
+                keys.forEach((cKey, idx) => {
+                    let tr = document.createElement('tr');
+                    let chInfo = item.canais[cKey];
+                    let mk = chInfo.markup;
+                    let preco = chInfo.preco;
+                    
+                    // Fields Calculados (Regra 7)
+                    let margem = mk > 0 ? ((mk - 1) / mk) * 100 : 0;
+                    let lucro = preco - item.custo;
+                    
+                    // Regra 8 (Etiqueta sem lucro formatado)
+                    let lucroFormat = cKey === 'etiqueta' ? '-' : formatM(lucro);
+
+                    // Só desenha bloco do produto na 1ª passagem (Rowspan = 4 rows)
+                    if (idx === 0) {
+                        tr.innerHTML += `
+                            <td rowspan="4" style="border-right: 1px dashed var(--border-color); vertical-align:top; background: rgba(255,255,255,0.7); min-width: 280px; padding-top: 1.5rem;">
+                                <span class="badge">${item.cod}</span><br>
+                                <div style="font-weight:700; font-size:1.05rem; margin-top:0.75rem; color: var(--brand-dark); line-height: 1.4;">${item.desc}</div>
+                            </td>
+                        `;
+                    }
+
+                    tr.innerHTML += `
+                        <td class="td-canal" style="color: ${cKey === 'etiqueta' ? 'var(--success)' : 'var(--text-dark)'}">${nomesCanais[cKey]}</td>
+                        <td style="font-weight:700; color:var(--text-light)">${formatM(item.custo)}</td>
+                        <td><input type="number" class="form-control lote-input-small" style="border-color:var(--border-color);" value="${mk.toFixed(4)}" step="0.01" onchange="recalculateChannelByMarkup(${item.id}, '${cKey}', this.value)"></td>
+                        <td style="font-weight:700; color:var(--text-light)">${margem.toFixed(1)}%</td>
+                        <td>
+                            <div class="input-group">
+                                <span class="prefix" style="padding:0.4rem; font-size:0.85rem;">R$</span>
+                                <input type="number" class="form-control lote-input-small" style="width:110px;" value="${preco.toFixed(2)}" step="0.01" onchange="recalculateChannelByPreco(${item.id}, '${cKey}', this.value)">
+                            </div>
+                        </td>
+                        <td style="font-weight:800; color: ${lucro > 0 ? 'var(--brand-main)' : 'var(--text-dark)'};">${lucroFormat}</td>
+                    `;
+
+                    // Remove icon on first row with rowspan 4
+                    if (idx === 0) {
+                        tr.innerHTML += `
+                            <td rowspan="4" style="border-left: 1px dashed var(--border-color); text-align:center; background: rgba(255,255,255,0.7);">
+                                <button class="btn btn-outline" style="padding:0.5rem; font-size:1.2rem; border:none; color: var(--danger);" onclick="removerItemLote(${item.id})" title="Remover Produto Simulação">🗑️</button>
+                            </td>
+                        `;
+                    }
+                    tbody.appendChild(tr);
+                });
+                container.appendChild(tbody);
+            });
+        }
+
+    </script>
+</body>
+</html>
